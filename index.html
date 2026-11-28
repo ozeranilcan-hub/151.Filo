@@ -100,6 +100,16 @@
         <div id="tipNote" class="hidden mt-3 rounded-xl p-3 text-xs leading-relaxed border" style="background-color:var(--bg);border-color:var(--border);color:var(--text);"></div>
         <div id="tipMeta" class="font-mono text-[10px] mt-2" style="color:var(--text-muted)"></div>
     </div>
+    <div id="checkQCard" class="avionics-panel rounded-2xl p-5 w-full mb-8" style="border-left:4px solid var(--cyan);">
+        <div class="flex items-center justify-between gap-2 mb-2">
+            <div class="flex items-center gap-2"><span class="font-mono text-[11px] font-bold tracking-wider text-avionics-cyan">✅ CHECK SORUSU</span><span id="cqCat" class="px-2 py-0.5 rounded font-mono text-[10px] font-bold bg-avionics-amber/15 text-avionics-amber"></span></div>
+            <button onclick="showCheckQ()" class="px-2.5 py-1 rounded-lg border font-mono text-[11px] font-semibold" style="border-color:var(--border);color:var(--text);">BAŞKA SORU ↻</button>
+        </div>
+        <h3 id="cqText" class="font-mono text-base font-bold mb-3" style="color:var(--text)"></h3>
+        <button id="cqToggle" onclick="toggleCheckQ()" class="px-4 py-1.5 rounded-lg bg-avionics-cyan font-mono font-bold text-xs" style="color:var(--bg)">CEVABI GÖSTER</button>
+        <div id="cqAns" class="hidden mt-3 rounded-xl p-3 text-sm leading-relaxed border whitespace-pre-line" style="background-color:var(--bg);border-color:var(--border);color:var(--text);"></div>
+        <div id="cqMeta" class="font-mono text-[10px] mt-2" style="color:var(--text-muted)"></div>
+    </div>
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6 w-full">
         <div onclick="switchTab('reciprocal')" class="avionics-panel home-card rounded-2xl p-6 flex flex-col items-center text-center border-2" style="border-color:var(--border);">
             <div class="w-14 h-14 rounded-full bg-avionics-cyan/10 flex items-center justify-center mb-4"><svg class="w-7 h-7 text-avionics-cyan" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
@@ -1761,6 +1771,227 @@
         document.getElementById('tipMeta').textContent = `Bilgi ${seen.length}/${TIPS.length} • Kaynak: eğitim notları, IR Döküman ve C172 performans tablosu • Operasyonda resmi dokümanlarla doğrulayın`;
     }
 
+    const CHECKQ = [
+[
+"HAVA",
+"METAR ve TAF nedir? Ne sıklıkla yayınlanırlar?",
+"METAR: Meydandaki şu anki hava gözlemidir (rüzgâr, görüş, bulut, sıcaklık, QNH). Genelde 30 dakikada bir yayınlanır.\nTAF: Meydan için ileriye dönük tahmindir. Kısa TAF yaklaşık 9 saat geçerlidir ve 3 saatte bir, uzun TAF 24-30 saat geçerlidir ve 6 saatte bir yenilenir."
+],
+[
+"HAVA",
+"QNH ne demektir?",
+"QNH, meydan basıncının deniz seviyesine indirilmiş halidir. Altimetreye QNH girince altimetre meydanda meydan yüksekliğini gösterir.\nQNH bir Q kodudur, resmi bir açılımı yoktur."
+],
+[
+"HAVA",
+"1 hPa yaklaşık kaç feet eder?",
+"Deniz seviyesi civarında yaklaşık 27-30 ft eder; pratikte 30 ft alınır.\nÖrnek: Basınç 10 hPa düştüyse ve altimetreyi güncellemediysen, gerçekte yaklaşık 300 ft daha alçaktasındır."
+],
+[
+"HAVA",
+"Mist, fog ve haze arasındaki fark nedir?",
+"Mist (BR): Nemli hava, görüş 1000-5000 m.\nFog (FG): Görüş 1000 m'nin altı.\nHaze (HZ): Havada toz veya duman zerrecikleri vardır, hava kuru görünür, görüş düşüktür (genelde 5000 m altı)."
+],
+[
+"HAVA",
+"CAVOK ne demektir?",
+"Üç şart birlikte sağlanır: görüş 10 km veya daha fazla, 5000 ft altında bulut yok (CB/TCU da yok), önemli hava olayı yok.\nMETAR'da CAVOK yazıyorsa görüş ve bulut ayrıca yazılmaz."
+],
+[
+"HAVA",
+"RVR nedir ve nasıl ölçülür?",
+"RVR, pistte pilotun pist işaretlerini veya ışıklarını görebileceği mesafedir.\nPist boyunca (iniş bölgesi, orta, pist sonu) yerleştirilmiş sensörlerle ölçülür ve metre olarak verilir."
+],
+[
+"YAKLAŞMA",
+"CDFA nedir?",
+"Continuous Descent Final Approach: Hassas olmayan yaklaşmada FAF'tan sonra kademeli alçalma yapmadan, sabit bir açıyla (genelde 3°) kesintisiz alçalmaktır.\nSeviye uçuş olmaz. Minimuma gelince pist görülmediyse pas geçilir."
+],
+[
+"YAKLAŞMA",
+"Hassas ve hassas olmayan yaklaşma arasındaki fark nedir?",
+"Hassas (ILS): Yatay ve dikey kılavuz vardır, minimum DA/DH'dir. DA'da pist yoksa pas geçilir.\nHassas olmayan (VOR, NDB, LOC-only): Sadece yatay kılavuz vardır, minimum MDA/MDH'dir. MDA'nın altına inilmez."
+],
+[
+"YAKLAŞMA",
+"Neden birden fazla minimum değeri vardır?",
+"Çünkü minimum, yaklaşmanın tipine ve uçağın kategorisine göre değişir.\nILS (glide slope çalışıyor) en düşük minimumu verir. Glide slope yoksa (LOC-only) minimum daha yüksektir. Daireleme (circling) minimumu en yüksektir.\nHızlı uçakların (C, D) dönüş alanı büyük olduğu için minimumları da daha yüksektir."
+],
+[
+"YAKLAŞMA",
+"Yaklaşma safhaları nelerdir?",
+"Beş safha vardır:\n1) Arrival: Rotadan IAF'a gelişi\n2) Initial: IAF'tan IF'e\n3) Intermediate: IF'ten FAF'a (hız ve konfigürasyon hazırlığı)\n4) Final: FAF'tan MAPt'ye\n5) Missed approach: Pas geçme"
+],
+[
+"YAKLAŞMA",
+"Pas geçme (missed approach) safhaları nelerdir?",
+"Üç safhası vardır:\n1) Initial: MAPt'den tırmanışın başladığı noktaya kadar.\n2) Intermediate: Tırmanış sürer, engel payı artar; 50 m engel payına ulaşılana kadar.\n3) Final: Kalan kısım; bekleme, yeniden yaklaşma veya rotaya gidiş için hazırlanılır."
+],
+[
+"YAKLAŞMA",
+"VDP nedir ve nasıl hesaplanır?",
+"VDP, hassas olmayan yaklaşmada MDA'dayken pisti görürsen normal 3° ile inebileceğin son noktadır.\nPist eşiğine uzaklığı (NM) ≈ (MDA - eşik yüksekliği) ÷ 300.\nÖrnek: MDA eşikten 600 ft yüksekteyse VDP yaklaşık 2 NM'dir."
+],
+[
+"YAKLAŞMA",
+"Stabil yaklaşma kriterleri nelerdir?",
+"Genelde VMC'de 500 ft, IMC'de 1000 ft'te yaklaşma stabil olmalıdır:\n- Doğru hat ve doğru alçalma profili\n- İniş konfigürasyonu tamam (flap, takım)\n- Hız Vref ile Vref+10/+20 arasında\n- Alçalma hızı 1000 fpm'i geçmiyor\n- Güç uygun ve checklist tamam\nStabil değilse pas geçilir. Kesin limitler için okulun kılavuzuna bak."
+],
+[
+"YAKLAŞMA",
+"Uçak yaklaşma kategorileri nelerdir, neye göre belirlenir?",
+"Kategori, iniş ağırlığındaki Vat hızına (1,3 × Vso) göre belirlenir:\nA: 91 kt altı\nB: 91-120 kt\nC: 121-140 kt\nD: 141-165 kt\nE: 166-210 kt"
+],
+[
+"YAKLAŞMA",
+"ILS yaklaşma kategorileri (CAT I, II, III) ve minimumları nelerdir?",
+"CAT I: DH en az 200 ft, RVR en az 550 m (veya görüş 800 m).\nCAT II: DH 100-200 ft arası, RVR en az 300 m.\nCAT IIIA: DH 100 ft altı, RVR en az 175 m.\nCAT IIIB: DH 50 ft altı, RVR 50-175 m.\nCAT IIIC: DH ve RVR sınırı yok."
+],
+[
+"YAKLAŞMA",
+"GS out yaklaşmanın başka bir adı nedir?",
+"LOC-only (localizer-only) yaklaşmadır.\nGlide slope kullanılamadığı için hassas olmayan yaklaşma gibi uçulur: DA yerine MDA kullanılır, mümkünse CDFA ile inilir."
+],
+[
+"CHART",
+"Chart'taki MSA ne anlama gelir?",
+"Minimum Sector Altitude: İstasyonun (veya ARP'nin) çevresinde 25 NM içinde 300 m (1000 ft) engel payı sağlayan en düşük irtifadır.\nSektörlere ayrılır ve acil durum içindir; seyrüsefer sinyali garantisi vermez."
+],
+[
+"CHART",
+"Bir yaklaşma DME olmadan uçulabilir mi? Chart'tan nasıl anlarsın?",
+"Chart'ın üst bilgi kısmındaki notlara bak. 'DME required' yazıyorsa DME olmadan uçulamaz.\nYazmıyorsa uçulabilir, ancak DME'ye bağlı fix'ler ve minimumlar kullanılamaz."
+],
+[
+"HOLDING",
+"Holding'e giriş usulleri nelerdir?",
+"Fix'e gelirken heading'ini inbound kursa göre değerlendir; 70° çizgisi sektörleri ayırır.\nDirekt: Inbound kursa yakın yönden gelirsen (180° sektör). Fix'te pattern yönüne dön ve outbound'a gir.\nParalel: Pattern tarafından gelirsen. Fix'te outbound'a paralel uç (1 dk), sonra pattern'in ters yönüne dönüp fix'e gel.\nTeardrop: Dar 70° sektörden gelirsen. Fix'te inbound'dan 30° kayık outbound uç (1 dk), sonra pattern yönünde dönüp inbound'a gir.\nHolding sekmesinde çizerek görebilirsin."
+],
+[
+"HOLDING",
+"Race track ve reversal track arasındaki fark nedir?",
+"Race track: Fix'e göre iki bacak ve iki 180° dönüşten oluşan oval bir kalıptır. Hold gibi tekrar tekrar uçulabilir.\nReversal (procedure turn, base turn): Yön tersine dönüp final kursunu yakalamak için yapılan tek seferlik manevradır. Base turn'de fix'ten belirli kurs ve süre gidilir, sonra dönülüp final kurs yakalanır."
+],
+[
+"HOLDING",
+"Holding'de rüzgâr nasıl önlenir?",
+"Inbound'da bulduğun sürüklenme düzeltmesini outbound'da 3 katı kadar ver.\nÖrnek: Inbound'da 5° düzeltme gerekiyorsa outbound'da 15° ver. Böylece pattern rüzgârla kaymaz."
+],
+[
+"HOLDING",
+"Holding'de outbound bacak ne kadar uçulur?",
+"14.000 ft'e kadar 1 dakika, 14.000 ft üstünde 1,5 dakika (90 saniye) uçulur.\nHolding DME ile tanımlıysa süre yerine mesafe uçulur."
+],
+[
+"HOLDING",
+"ILS veya hold'da outbound'a dönünce abeam olduğunu nasıl anlarsın?",
+"Abeam, istasyonun tam kanat hizasına geldiği andır.\nNDB varsa ibre kanat hizasındadır (90° veya 270°). VOR varsa istasyona dik radyaldır. DME varsa mesafe en küçük olduğu andır."
+],
+[
+"GENEL",
+"Kaybolma durumunda ne yaparsın?",
+"4 C kuralı:\nClimb: Güvenli irtifaya tırman.\nCommunicate: ATC'yi çağır (acil frekansı 121.5).\nConfess: Kaybolduğunu söyle.\nComply: ATC talimatlarına uy.\nElindeki seyrüsefer cihazlarıyla konumunu bulmaya çalış."
+],
+[
+"GENEL",
+"Rate 1 dönüş için yatış açısı nasıl bulunur?",
+"Yatış ≈ TAS ÷ 10 + 7.\nÖrnek: TAS 100 kt ise yaklaşık 17°.\nRate 1, saniyede 3° dönüştür (360° dönüş 2 dakika). IFR'da yatış açısı 25°'yi geçmemelidir."
+],
+[
+"GENEL",
+"Pist merkez ışıkları (runway centre line lights) renkleri ve mesafeleri nedir?",
+"Pist başından 900 m kalana kadar beyaz.\nPist sonuna 900 m ile 300 m kala kırmızı-beyaz dönüşümlü.\nPist sonuna son 300 m kırmızı."
+],
+[
+"GENEL",
+"PAPI nasıl çalışır?",
+"PAPI 4 ışıktan oluşur ve kayma yolunu gösterir:\n2 beyaz + 2 kırmızı: Doğru (yaklaşık 3°).\n3 beyaz + 1 kırmızı: Biraz yüksek. 4 beyaz: Çok yüksek.\n1 beyaz + 3 kırmızı: Biraz alçak. 4 kırmızı: Çok alçak.\nKısaca: Beyaz fazlaysa yüksek, kırmızı fazlaysa alçaktasın."
+],
+[
+"GENEL",
+"ALSF-I ve ALSF-II arasındaki fark nedir?",
+"İkisi de 2400 ft uzunluğunda, sıralı yanıp sönen (sequenced flashing) yaklaşma ışıklarıdır.\nALSF-I: CAT I yaklaşmalar içindir.\nALSF-II: Yanlarda ek kırmızı ışık sıraları vardır, CAT II/III içindir."
+],
+[
+"GENEL",
+"Critical angle of attack nedir? Relative airflow nedir?",
+"Critical angle of attack: Kanadın stall'a girdiği hücum açısıdır (genelde yaklaşık 15-18°). Hızdan, ağırlıktan veya irtifadan bağımsızdır. Bu açı aşılınca akış kopar ve kaldırma düşer.\nRelative airflow: Kanada göre havanın geliş yönüdür ve uçuş yönüne zıttır."
+],
+[
+"PERFORMANS",
+"Kritik motor nedir?",
+"Arızası uçağın performansını ve kontrolünü en çok bozan motordur.\nPervaneler aynı yönde dönüyorsa kritik motor soldur (P-faktör nedeniyle). Pervaneler ters yönde dönüyorsa kritik motor yoktur."
+],
+[
+"PERFORMANS",
+"VMCA nedir?",
+"Kritik motor çalışmazken, diğer motor tam güçteyken uçağın yön kontrolünü koruyabildiği en düşük hızdır (genelde 5° yatışla).\nBu hızın altında dümen yetmez ve uçak arızalı motor tarafına döner. Tek motorda hızı VMCA'nın üstünde tut."
+],
+[
+"PERFORMANS",
+"TORA, TODA, ASDA ve LDA nedir?",
+"TORA: Kalkış koşusu için kullanılabilir pist uzunluğu.\nASDA: TORA + stopway (kalkış iptalinde durmak için).\nTODA: TORA + clearway (havalanıp yükselmek için).\nLDA: İniş için kullanılabilir pist uzunluğu."
+],
+[
+"PERFORMANS",
+"V1, VR ve V2 nedir? Acil durumda durabilir miyiz?",
+"V1: Karar hızı. Bundan önce arıza olursa kalkış iptal edilir, sonra devam edilir.\nVR: Burnu kaldırma hızı.\nV2: Tek motor arızasında güvenli tırmanış hızı.\nDurabilme kontrolü: Hesaplanan durma mesafesi (ASDA) pistten uzun olmamalıdır."
+],
+[
+"PERFORMANS",
+"Tırmanış gradyanı nasıl hesaplanır?",
+"ft/NM = (tırmanış oranı fpm ÷ yer hızı kt) × 60.\nÖrnek: 600 fpm, GS 90 kt → yaklaşık 400 ft/NM (yaklaşık %6,6).\nKısa yol: %3,3 gradyan yaklaşık 200 ft/NM eder."
+],
+[
+"PERFORMANS",
+"Final yaklaşmada gereken alçalma oranı (fpm) nasıl bulunur?",
+"3° süzülme için fpm ≈ yer hızı × 5.\nÖrnek: GS 90 kt → yaklaşık 450 fpm.\nBaş rüzgârında yer hızı düşer, alçalma oranı da azalır."
+],
+[
+"PERFORMANS",
+"Wake turbulence kategorileri nelerdir? Heavy'nin arkasından ne kadar beklenir?",
+"Light: 7000 kg ve altı. Medium: 7000-136.000 kg. Heavy: 136.000 kg ve üstü (A380 ayrıca Super).\nHeavy'nin arkasından light veya medium kalkışta pistin aynı noktasından 2 dakika, kavşaktan (intersection) 3 dakika beklenir (ICAO)."
+],
+[
+"ACİL DURUM",
+"Unreliable airspeed ne demektir?",
+"Hız göstergesinin yanlış veya tutarsız bilgi vermesidir (pitot tıkanması, buzlanma gibi).\nOtopilot kapatılır, bilinen pitch ve güç ayarıyla uçulur. GPS yer hızı ve diğer göstergelerle karşılaştırılır. Kesin adımlar AFM'dedir."
+],
+[
+"GENEL",
+"Göstergelerdeki yeşil yay ve kırmızı çizgi ne anlama gelir?",
+"Yeşil yay: Normal çalışma aralığı.\nSarı bölge (varsa): Dikkat; sadece sakin havada veya kısa süre.\nKırmızı çizgi: Aşılmaması gereken sınır.\nMotor göstergelerinde de aynıdır. Kesin değerler uçağın AFM'sindedir."
+],
+[
+"GENEL",
+"HUD nedir?",
+"Head-Up Display: Hız, irtifa, yön ve ILS kılavuzu gibi bilgileri pilotun önündeki şeffaf camda gösterir.\nPilot başını indirmeden dışarıya bakarken göstergeleri görür."
+]
+];
+
+    function showCheckQ() {
+        let seen = [];
+        try { seen = JSON.parse(localStorage.getItem('fa_checkq_seen') || '[]'); } catch (e) {}
+        let pool = CHECKQ.map((_, i) => i).filter(i => !seen.includes(i));
+        if (!pool.length) { seen = []; pool = CHECKQ.map((_, i) => i); }
+        const cur = state.checkQIdx;
+        if (pool.length > 1 && cur !== undefined) pool = pool.filter(i => i !== cur);
+        const i = pool[Math.floor(Math.random() * pool.length)];
+        state.checkQIdx = i; seen.push(i);
+        try { localStorage.setItem('fa_checkq_seen', JSON.stringify(seen)); } catch (e) {}
+        const q = CHECKQ[i];
+        document.getElementById('cqCat').textContent = q[0];
+        document.getElementById('cqText').textContent = q[1];
+        const ans = document.getElementById('cqAns'); ans.textContent = '📝 ' + q[2]; ans.classList.add('hidden');
+        document.getElementById('cqToggle').textContent = 'CEVABI GÖSTER';
+        document.getElementById('cqMeta').textContent = `Soru ${seen.length}/${CHECKQ.length} • Kaynak: SHGM check soru havuzu • Operasyonda resmi dokümanlarla doğrulayın`;
+    }
+    function toggleCheckQ() {
+        const ans = document.getElementById('cqAns');
+        const hid = ans.classList.toggle('hidden');
+        document.getElementById('cqToggle').textContent = hid ? 'CEVABI GÖSTER' : 'CEVABI GİZLE';
+    }
+
     // ========== METAR / TAF ==========
     const MW_I = {'-':'hafif ','+':'şiddetli ','VC':'meydan çevresinde '};
     const MW_D = {MI:'sığ ',BC:'parçalı ',PR:'kısmi ',DR:'alçaktan savrulan ',BL:'savrulan ',SH:'sağanak ',TS:'gök gürültülü ',FZ:'donan '};
@@ -2076,6 +2307,7 @@
         recalculateVarioTool();
         generateVarioQuiz();
         showDailyTip();
+        showCheckQ();
         metarInit();
         perfInit();
         holdSlider('holdInboundSlider', 'holdInboundInput', '#00E5FF'); holdSlider('holdHeadingSlider', 'holdHeadingInput', '#FFB020');
