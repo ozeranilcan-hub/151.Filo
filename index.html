@@ -252,6 +252,49 @@ Kısa iniş (Flap 30°): 61 ± 5</td>
         </div>
         <p class="text-[11px] mt-4" style="color:var(--text-muted)">Operasyonda resmi AFM / POH ve okul SOP'u ile doğrulayın.</p>
     </section>
+    <section class="avionics-panel rounded-2xl p-5">
+        <h2 class="font-mono font-bold tracking-wider uppercase mb-1" style="color:var(--text)">V<sub>X</sub> ve V<sub>Y</sub> FARKI</h2>
+        <p class="text-xs mb-4" style="color:var(--text-muted)">İkisi de tırmanış hızıdır ama amaçları farklıdır.</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
+            <div class="rounded-xl p-4 border" style="background-color:var(--bg);border-color:var(--border);">
+                <div class="font-mono text-lg font-bold mb-1" style="color:var(--cyan)">V<sub>X</sub></div>
+                <div class="text-xs mb-3" style="color:var(--text-muted)">Best Angle of Climb (En İyi Tırmanma Açısı)</div>
+                <div class="text-sm leading-relaxed" style="color:var(--text)"><b>Odak:</b> Mesafe<br><b>Anlamı:</b> Yatayda en kısa mesafede en fazla irtifa kazandırır.<br><b>Ne zaman:</b> Engel geçişi, kısa pist kalkışı.</div>
+            </div>
+            <div class="rounded-xl p-4 border" style="background-color:var(--bg);border-color:var(--border);">
+                <div class="font-mono text-lg font-bold mb-1" style="color:var(--amber)">V<sub>Y</sub></div>
+                <div class="text-xs mb-3" style="color:var(--text-muted)">Best Rate of Climb (En İyi Tırmanma Oranı)</div>
+                <div class="text-sm leading-relaxed" style="color:var(--text)"><b>Odak:</b> Zaman<br><b>Anlamı:</b> Birim zamanda (en kısa sürede) en fazla irtifa kazandırır.<br><b>Ne zaman:</b> Normal tırmanış, irtifaya çabuk çıkmak.</div>
+            </div>
+        </div>
+        <div class="rounded-xl p-3 border mb-4" style="background-color:var(--bg);border-color:var(--border);">
+        <svg viewBox="0 0 420 170" class="w-full max-w-2xl mx-auto" role="img" aria-label="Vx ve Vy tırmanış yolu karşılaştırması" style="font-family:ui-monospace,monospace;">
+            <line x1="10" y1="140" x2="410" y2="140" style="stroke:var(--text-muted)" stroke-width="2"/>
+            <text x="14" y="158" font-size="10" style="fill:var(--text-muted)">Pist</text>
+            <!-- engel -->
+            <rect x="167" y="96" width="7" height="44" style="fill:var(--text-muted)"/>
+            <text x="170" y="90" font-size="10" text-anchor="middle" style="fill:var(--text)">Engel</text>
+            <!-- Vx -->
+            <line x1="20" y1="140" x2="300" y2="46.7" style="stroke:var(--cyan)" stroke-width="3"/>
+            <circle cx="200" cy="80" r="5" style="fill:var(--cyan)"/>
+            <text x="206" y="76" font-size="10" style="fill:var(--cyan)">Vx: 1 dk sonra</text>
+            <text x="262" y="34" font-size="11" font-weight="bold" style="fill:var(--cyan)">Vx (dik, kısa mesafe)</text>
+            <!-- Vy -->
+            <line x1="20" y1="140" x2="400" y2="45" style="stroke:var(--amber)" stroke-width="3"/>
+            <circle cx="320" cy="65" r="5" style="fill:var(--amber)"/>
+            <text x="326" y="82" font-size="10" style="fill:var(--amber)">Vy: 1 dk sonra</text>
+            <text x="290" y="125" font-size="11" font-weight="bold" style="fill:var(--amber)">Vy (yatık, en çabuk irtifa)</text>
+            <!-- engel sonucu -->
+            <text x="170" y="112" font-size="14" text-anchor="middle" style="fill:var(--amber)">✕</text>
+            <text x="36" y="110" font-size="10" style="fill:var(--text-muted)">Vy engele takılır</text>
+        </svg>
+        </div>
+        <div class="text-sm leading-relaxed" style="color:var(--text)">
+            <p class="mb-2"><b>Kısaca:</b> V<sub>X</sub> uçağı daha dik, ama daha yavaş tırmandırır; engeli aşmak için kullanılır. V<sub>Y</sub> uçağı daha hızlı ve daha yatık tırmandırır; aynı sürede daha yükseğe çıkarsın.</p>
+            <p class="mb-2"><b>Şekilde:</b> Aynı mesafede V<sub>X</sub> daha yüksektir (engeli geçer). Aynı sürede V<sub>Y</sub> daha yüksektir.</p>
+            <p><b>Hatırlama:</b> V<sub>X</sub> hızı V<sub>Y</sub> hızından küçüktür. İrtifa arttıkça ikisi birbirine yaklaşır, tavanda eşit olur.</p>
+        </div>
+    </section>
 </main>
 
 <!-- RECIPROCAL -->
