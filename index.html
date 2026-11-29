@@ -58,24 +58,25 @@
 <body class="min-h-screen flex flex-col selection:bg-avionics-cyan selection:text-avionics-bg">
 
 <header class="border-b border-slate-800/80 bg-[#0A0E15]/95 glass sticky top-0 z-30" style="background-color:color-mix(in srgb, var(--bg) 95%, transparent);">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('home')">
             <div class="w-9 h-9 rounded-xl bg-avionics-cyan/10 border border-avionics-cyan/30 flex items-center justify-center text-avionics-cyan">
                 <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polygon points="12 6 14.5 12 12 10.5 9.5 12 12 6" fill="currentColor"/></svg>
             </div>
             <span class="font-mono font-bold text-sm sm:text-base tracking-wider" style="color:var(--text)">FINAL<span class="text-avionics-cyan">APPROACH</span></span>
         </div>
-        <nav class="flex items-center p-1 rounded-xl border border-slate-800 overflow-x-auto" style="background-color:var(--bg);" role="tablist">
-            <button id="tabHome" onclick="switchTab('home')" class="px-3 sm:px-4 py-1.5 rounded-lg font-mono text-xs sm:text-sm font-semibold transition-all tab-inactive whitespace-nowrap">ANASAYFA</button>
-            <button id="tabJepp" onclick="switchTab('jepp')" class="px-3 sm:px-4 py-1.5 rounded-lg font-mono text-xs sm:text-sm font-semibold transition-all tab-inactive whitespace-nowrap">JEPPESEN CHARTLAR</button>
-            <button id="tabReciprocal" onclick="switchTab('reciprocal')" class="px-3 sm:px-4 py-1.5 rounded-lg font-mono text-xs sm:text-sm font-semibold transition-all tab-inactive whitespace-nowrap">RECIPROCAL</button>
-            <button id="tabHolding" onclick="switchTab('holding')" class="px-3 sm:px-4 py-1.5 rounded-lg font-mono text-xs sm:text-sm font-semibold transition-all tab-inactive whitespace-nowrap">HOLDING</button>
-            <button id="tabWca" onclick="switchTab('wca')" class="px-3 sm:px-4 py-1.5 rounded-lg font-mono text-xs sm:text-sm font-semibold transition-all tab-inactive whitespace-nowrap">WCA</button>
-            <button id="tabVario" onclick="switchTab('vario')" class="px-3 sm:px-4 py-1.5 rounded-lg font-mono text-xs sm:text-sm font-semibold transition-all tab-inactive whitespace-nowrap">VARYO</button>
-            <button id="tabMetar" onclick="switchTab('metar')" class="px-3 sm:px-4 py-1.5 rounded-lg font-mono text-xs sm:text-sm font-semibold transition-all tab-inactive whitespace-nowrap">METAR/TAF</button>
-            <button id="tabPerf" onclick="switchTab('perf')" class="px-3 sm:px-4 py-1.5 rounded-lg font-mono text-xs sm:text-sm font-semibold transition-all tab-inactive whitespace-nowrap">PERFORMANS</button>
-            <button id="tabDa40" onclick="switchTab('da40')" class="px-3 sm:px-4 py-1.5 rounded-lg font-mono text-xs sm:text-sm font-semibold transition-all tab-inactive whitespace-nowrap">DA40</button>
-            <button id="tabFixfix" onclick="switchTab('fixfix')" class="px-3 sm:px-4 py-1.5 rounded-lg font-mono text-xs sm:text-sm font-semibold transition-all tab-inactive whitespace-nowrap">FİX-FİX</button>
+                <nav class="order-3 basis-full flex flex-wrap items-center justify-center gap-1 p-1 rounded-xl border border-slate-800" style="background-color:var(--bg);" role="tablist">
+            <button id="tabHome" onclick="switchTab('home')" class="px-2.5 sm:px-3 py-1.5 rounded-lg font-mono text-xs sm:text-sm font-semibold transition-all tab-inactive whitespace-nowrap">ANASAYFA</button>
+            <button id="tabJepp" onclick="switchTab('jepp')" class="px-2.5 sm:px-3 py-1.5 rounded-lg font-mono text-xs sm:text-sm font-semibold transition-all tab-inactive whitespace-nowrap">CHARTLAR</button>
+            <button id="tabMetar" onclick="switchTab('metar')" class="px-2.5 sm:px-3 py-1.5 rounded-lg font-mono text-xs sm:text-sm font-semibold transition-all tab-inactive whitespace-nowrap">METAR/TAF</button>
+            <button id="tabPerf" onclick="switchTab('perf')" class="px-2.5 sm:px-3 py-1.5 rounded-lg font-mono text-xs sm:text-sm font-semibold transition-all tab-inactive whitespace-nowrap">PERFORMANS</button>
+            <button id="tabSpeeds" onclick="switchTab('speeds')" class="px-2.5 sm:px-3 py-1.5 rounded-lg font-mono text-xs sm:text-sm font-semibold transition-all tab-inactive whitespace-nowrap">HIZLAR</button>
+            <button id="tabDa40" onclick="switchTab('da40')" class="px-2.5 sm:px-3 py-1.5 rounded-lg font-mono text-xs sm:text-sm font-semibold transition-all tab-inactive whitespace-nowrap">DA40</button>
+            <button id="tabHolding" onclick="switchTab('holding')" class="px-2.5 sm:px-3 py-1.5 rounded-lg font-mono text-xs sm:text-sm font-semibold transition-all tab-inactive whitespace-nowrap">HOLDING</button>
+            <button id="tabFixfix" onclick="switchTab('fixfix')" class="px-2.5 sm:px-3 py-1.5 rounded-lg font-mono text-xs sm:text-sm font-semibold transition-all tab-inactive whitespace-nowrap">FİX-FİX</button>
+            <button id="tabReciprocal" onclick="switchTab('reciprocal')" class="px-2.5 sm:px-3 py-1.5 rounded-lg font-mono text-xs sm:text-sm font-semibold transition-all tab-inactive whitespace-nowrap">RECIPROCAL</button>
+            <button id="tabWca" onclick="switchTab('wca')" class="px-2.5 sm:px-3 py-1.5 rounded-lg font-mono text-xs sm:text-sm font-semibold transition-all tab-inactive whitespace-nowrap">WCA</button>
+            <button id="tabVario" onclick="switchTab('vario')" class="px-2.5 sm:px-3 py-1.5 rounded-lg font-mono text-xs sm:text-sm font-semibold transition-all tab-inactive whitespace-nowrap">VARYO</button>
         </nav>
         <button onclick="toggleTheme()" title="Tema" class="p-2 rounded-xl border border-slate-800 transition-colors hover:border-slate-700" style="background-color:var(--surface); color:var(--amber);">
             <svg id="themeIconDark" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
@@ -165,6 +166,12 @@
             <p class="text-xs mb-6 flex-1" style="color:var(--text-muted)">Aydın, Çardak, Milas, Menderes ve Efes için TAXI, SID, APP ve STAR chartları.</p>
             <button class="px-5 py-2 rounded-lg bg-avionics-cyan font-mono font-bold text-xs" style="color:var(--bg)">CHARTLARI AÇ</button>
         </div>
+        <div onclick="switchTab('speeds')" class="avionics-panel home-card rounded-2xl p-6 flex flex-col items-center text-center border-2" style="border-color:var(--border);">
+            <div class="w-14 h-14 rounded-full bg-avionics-cyan/10 flex items-center justify-center mb-4 text-2xl">⚡</div>
+            <h2 class="font-mono text-lg font-bold mb-2" style="color:var(--text)">Hız Karşılaştırma</h2>
+            <p class="text-xs mb-6 flex-1" style="color:var(--text-muted)">DA40 NG ve Cessna 172S için VR, VY, VFE, süzülüş ve yaklaşma hızları.</p>
+            <button class="px-5 py-2 rounded-lg bg-avionics-cyan font-mono font-bold text-xs" style="color:var(--bg)">HIZLARI AÇ</button>
+        </div>
     </div>
 </main>
 
@@ -177,6 +184,73 @@
         <div id="jpCh" class="flex flex-wrap gap-2"></div>
         <div id="jpNm" class="font-mono text-xs font-bold" style="color:var(--text-muted)"></div>
         <img id="jpIm" alt="Jeppesen chart" class="w-full rounded-xl border cursor-default" style="border-color:var(--border);background:#fff">
+    </section>
+</main>
+
+<!-- HIZ KARŞILAŞTIRMA -->
+<main id="viewSpeeds" role="tabpanel" class="hidden flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 flex flex-col gap-4">
+    <section class="avionics-panel rounded-2xl p-5">
+        <h2 class="font-mono font-bold tracking-wider uppercase mb-1" style="color:var(--text)">DA40 NG &amp; CESSNA 172S HIZ KARŞILAŞTIRMASI</h2>
+        <p class="text-xs mb-4" style="color:var(--text-muted)">Tüm hızlar KIAS (knot). DA40 NG: AFM, Cessna 172S: POH/SOP.</p>
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left min-w-[520px]">
+                <thead>
+                <tr class="font-mono text-xs uppercase tracking-wider" style="color:var(--text-muted)">
+                    <th class="pb-2 pr-3 font-semibold">Sürat / Parametre</th>
+                    <th class="pb-2 px-3 font-semibold">DA40 NG (AFM)</th>
+                    <th class="pb-2 pl-3 font-semibold">Cessna 172S (POH / SOP)</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr class="border-t" style="border-color:var(--border);">
+                    <td class="py-3 pr-3 align-top"><div class="font-bold" style="color:var(--text)">Best Glide</div><div class="text-xs" style="color:var(--text-muted)">En İyi Süzülüş, Flaps UP</div></td>
+                    <td class="py-3 px-3 align-top whitespace-pre-line font-semibold" style="color:var(--cyan)">88</td>
+                    <td class="py-3 pl-3 align-top whitespace-pre-line font-semibold" style="color:var(--amber)">70</td>
+                </tr>
+                <tr class="border-t" style="border-color:var(--border);">
+                    <td class="py-3 pr-3 align-top"><div class="font-bold" style="color:var(--text)">V<sub>FE</sub></div><div class="text-xs" style="color:var(--text-muted)">Flap limit hızları</div></td>
+                    <td class="py-3 px-3 align-top whitespace-pre-line font-semibold" style="color:var(--cyan)">T/O: 110
+LDG: 98</td>
+                    <td class="py-3 pl-3 align-top whitespace-pre-line font-semibold" style="color:var(--amber)">10°: 110
+20°–30°: 85</td>
+                </tr>
+                <tr class="border-t" style="border-color:var(--border);">
+                    <td class="py-3 pr-3 align-top"><div class="font-bold" style="color:var(--text)">V<sub>R</sub></div><div class="text-xs" style="color:var(--text-muted)">Rotation / burun kaldırma</div></td>
+                    <td class="py-3 px-3 align-top whitespace-pre-line font-semibold" style="color:var(--cyan)">56 – 67
+(Flaps T/O, ağırlığa göre)</td>
+                    <td class="py-3 pl-3 align-top whitespace-pre-line font-semibold" style="color:var(--amber)">55</td>
+                </tr>
+                <tr class="border-t" style="border-color:var(--border);">
+                    <td class="py-3 pr-3 align-top"><div class="font-bold" style="color:var(--text)">V<sub>50</sub></div><div class="text-xs" style="color:var(--text-muted)">Kalkış sonrası tırmanış</div></td>
+                    <td class="py-3 px-3 align-top whitespace-pre-line font-semibold" style="color:var(--cyan)">62 – 72
+(Flaps T/O, ağırlığa göre)</td>
+                    <td class="py-3 pl-3 align-top whitespace-pre-line font-semibold" style="color:var(--amber)">80</td>
+                </tr>
+                <tr class="border-t" style="border-color:var(--border);">
+                    <td class="py-3 pr-3 align-top"><div class="font-bold" style="color:var(--text)">V<sub>Y</sub></div><div class="text-xs" style="color:var(--text-muted)">Best rate of climb (en kısa sürede irtifa)</div></td>
+                    <td class="py-3 px-3 align-top whitespace-pre-line font-semibold" style="color:var(--cyan)">72
+(Flaps T/O)</td>
+                    <td class="py-3 pl-3 align-top whitespace-pre-line font-semibold" style="color:var(--amber)">72</td>
+                </tr>
+                <tr class="border-t" style="border-color:var(--border);">
+                    <td class="py-3 pr-3 align-top"><div class="font-bold" style="color:var(--text)">Cruise Climb</div><div class="text-xs" style="color:var(--text-muted)">Enroute tırmanış, Flaps UP</div></td>
+                    <td class="py-3 px-3 align-top whitespace-pre-line font-semibold" style="color:var(--cyan)">88</td>
+                    <td class="py-3 pl-3 align-top whitespace-pre-line font-semibold" style="color:var(--amber)">80</td>
+                </tr>
+                <tr class="border-t" style="border-color:var(--border);">
+                    <td class="py-3 pr-3 align-top"><div class="font-bold" style="color:var(--text)">Approach Speed</div><div class="text-xs" style="color:var(--text-muted)">Normal iniş yaklaşması</div></td>
+                    <td class="py-3 px-3 align-top whitespace-pre-line font-semibold" style="color:var(--cyan)">66 – 77
+(Flaps LDG, ağırlığa göre)</td>
+                    <td class="py-3 pl-3 align-top whitespace-pre-line font-semibold" style="color:var(--amber)">Flaps UP: 80 ± 5
+Flap 10°: 80
+Flap 20°: 70
+Flap 30°: 65
+Kısa iniş (Flap 30°): 61 ± 5</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="text-[11px] mt-4" style="color:var(--text-muted)">Operasyonda resmi AFM / POH ve okul SOP'u ile doğrulayın.</p>
     </section>
 </main>
 
@@ -798,7 +872,7 @@
         timerInterval: null, questionStartTime: 0, correctTimeout: null
     };
 
-    const TABS = ['home', 'jepp', 'reciprocal', 'holding', 'wca', 'vario', 'metar', 'perf', 'da40', 'fixfix'];
+    const TABS = ['home', 'jepp', 'metar', 'perf', 'speeds', 'da40', 'holding', 'fixfix', 'reciprocal', 'wca', 'vario'];
     function switchTab(tab) {
         state.activeTab = tab;
         TABS.forEach(t => {
@@ -2351,9 +2425,10 @@
         const apply=()=>{
             const portrait=im.naturalHeight>im.naturalWidth;
             if(portrait){
-                im.style.cssText+=';width:auto;max-width:100%;max-height:calc(100dvh - 96px);display:block;margin:0 auto';
+                const hh=document.querySelector('header').offsetHeight+16;
+                im.style.cssText+=';width:auto;max-width:100%;max-height:calc(100dvh - '+hh+'px);display:block;margin:0 auto';
                 if(scroll&&!g('viewJepp').classList.contains('hidden')){
-                    const y=im.getBoundingClientRect().top+window.scrollY-80;
+                    const y=im.getBoundingClientRect().top+window.scrollY-(document.querySelector('header').offsetHeight+8);
                     window.scrollTo({top:y,behavior:'smooth'});
                 }
             }else{
