@@ -145,8 +145,8 @@
         <div onclick="switchTab('perf')" class="avionics-panel home-card rounded-2xl p-6 flex flex-col items-center text-center border-2" style="border-color:var(--border);">
             <div class="w-14 h-14 rounded-full bg-avionics-amber/10 flex items-center justify-center mb-4 text-2xl">📈</div>
             <h2 class="font-mono text-lg font-bold mb-2" style="color:var(--text)">PERFORMANS</h2>
-            <p class="text-xs mb-6 flex-1" style="color:var(--text-muted)">Tırmanış gradyanı: irtifa ve mesafeden % ve ft/NM.</p>
-            <button class="px-5 py-2 rounded-lg bg-avionics-amber font-mono font-bold text-xs" style="color:var(--bg)">GRADYAN HESAPLA</button>
+            <p class="text-xs mb-6 flex-1" style="color:var(--text-muted)">Rate of Climb ve Climb Gradient hesapları, hız etkisi ve sade anlatım.</p>
+            <button class="px-5 py-2 rounded-lg bg-avionics-amber font-mono font-bold text-xs" style="color:var(--bg)">TIRMANIŞ HESAPLA</button>
         </div>
         <div onclick="switchTab('da40')" class="avionics-panel home-card rounded-2xl p-6 flex flex-col items-center text-center border-2" style="border-color:var(--border);">
             <div class="w-14 h-14 rounded-full bg-avionics-emerald/10 flex items-center justify-center mb-4 text-2xl">🛩️</div>
@@ -801,7 +801,88 @@ Kısa iniş (Flap 30°): 61 ± 5</td>
     </section>
 </main>
 
-<main id="viewPerf" role="tabpanel" class="hidden flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+<main id="viewPerf" role="tabpanel" class="hidden flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 flex flex-col gap-5">
+    <div class="avionics-panel rounded-2xl p-5">
+        <h2 class="font-mono font-bold tracking-wider uppercase" style="color:var(--text)">PERFORMANS · TIRMANIŞ</h2>
+        <div class="flex flex-wrap gap-2 mt-3 font-mono text-sm font-bold">
+            <button id="perfB_roc" onclick="perfMode('roc')" class="px-4 py-2 rounded-lg border">RATE OF CLIMB</button>
+            <button id="perfB_grad" onclick="perfMode('grad')" class="px-4 py-2 rounded-lg border">CLIMB GRADIENT</button>
+            <button id="perfB_alt" onclick="perfMode('alt')" class="px-4 py-2 rounded-lg border">İRTİFA / MESAFE</button>
+        </div>
+        <details open class="mt-3"><summary class="font-mono text-[11px] font-bold uppercase tracking-wider cursor-pointer" style="color:var(--text)">ROC ve GRADYAN FARKI NEDİR?</summary>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-3 text-sm leading-relaxed" style="color:var(--text)">
+            <div class="rounded-xl p-3 border" style="border-color:var(--cyan);background-color:var(--bg)">
+                <div class="font-mono font-bold text-avionics-cyan mb-1">ROC · Rate of Climb</div>
+                <div><b>Dakikada kaç feet yükseliyorsun?</b> (fpm)<br>Zamana bağlıdır. Dikey hız göstergesinde (VSI) görürsün. Rüzgâr değiştirmez.</div>
+            </div>
+            <div class="rounded-xl p-3 border" style="border-color:var(--amber);background-color:var(--bg)">
+                <div class="font-mono font-bold text-avionics-amber mb-1">Climb Gradient · Tırmanış Gradyanı</div>
+                <div><b>Gittiğin mesafede ne kadar yükseliyorsun?</b> (% veya ft/NM)<br>Mesafeye bağlıdır, engel geçmek için önemlidir. <b>Yer hızına (GS) bağlıdır:</b> aynı ROC ile hız artarsa gradyan düşer.</div>
+            </div>
+        </div>
+        <svg viewBox="0 0 440 150" class="w-full max-w-2xl mx-auto mt-3" role="img" aria-label="ROC ve gradyan farkı" style="font-family:ui-monospace,monospace;">
+            <line x1="20" y1="125" x2="420" y2="125" style="stroke:var(--text-muted)" stroke-width="2"/>
+            <line x1="20" y1="125" x2="400" y2="45" style="stroke:var(--cyan)" stroke-width="3"/>
+            <g style="fill:var(--cyan)"><circle cx="150" cy="97.7" r="4"/><circle cx="280" cy="70.3" r="4"/><circle cx="400" cy="45" r="4"/></g>
+            <text x="150" y="87" font-size="10" text-anchor="middle" style="fill:var(--cyan)">1 dk</text>
+            <text x="280" y="60" font-size="10" text-anchor="middle" style="fill:var(--cyan)">2 dk</text>
+            <text x="394" y="36" font-size="10" text-anchor="end" style="fill:var(--cyan)">3 dk</text>
+            <line x1="150" y1="125" x2="150" y2="100" style="stroke:var(--cyan)" stroke-dasharray="3 3"/>
+            <text x="156" y="118" font-size="10" style="fill:var(--cyan)">ROC: 1 dk'da +ft</text>
+            <line x1="260" y1="140" x2="400" y2="140" style="stroke:var(--amber)" stroke-width="2"/>
+            <line x1="400" y1="136" x2="400" y2="144" style="stroke:var(--amber)" stroke-width="2"/>
+            <line x1="260" y1="136" x2="260" y2="144" style="stroke:var(--amber)" stroke-width="2"/>
+            <text x="330" y="136" font-size="10" text-anchor="middle" style="fill:var(--amber)">1 NM</text>
+            <text x="22" y="20" font-size="11" font-weight="bold" style="fill:var(--amber)">Gradyan: 1 NM'de +ft (mesafe)</text>
+            <text x="22" y="36" font-size="11" font-weight="bold" style="fill:var(--cyan)">ROC: 1 dakikada +ft (zaman)</text>
+        </svg>
+        <p class="text-sm leading-relaxed mt-2" style="color:var(--text)"><b>Bağlantı:</b> Gradyan ≈ ROC ÷ GS. Örnek: 600 fpm ve GS 90 kt → 600 ÷ 90 ≈ %6.7. Karşı rüzgâr GS'yi düşürür; ROC aynı kalsa bile gradyan artar. Engel geçerken en dik tırmanış Vx hızındadır; en hızlı irtifa Vy hızındadır.</p></details>
+    </div>
+
+    <div id="perfS_roc" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <section class="lg:col-span-5 avionics-panel rounded-2xl p-5 flex flex-col gap-3">
+            <div><h2 class="font-mono text-sm font-bold tracking-wider uppercase" style="color:var(--text)">RATE OF CLIMB HESABI</h2>
+            <p class="text-xs mt-0.5" style="color:var(--text-muted)">Bir gradyanı tutmak için dakikada kaç feet tırmanman gerektiğini bulur (ör. SID'in istediği gradyan).</p></div>
+        <div class="flex gap-2">
+          <label class="flex-1 flex items-center justify-between gap-3 rounded-xl p-3 border text-xs font-mono" style="border-color:var(--border);background-color:var(--bg);color:var(--text)"><span>Gereken gradyan</span><span class="flex items-center gap-1"><input id="rocGrad" type="number" value="5" min="0" step="any" oninput="perfRocCalc()" class="w-20 text-right rounded-lg px-2 py-1 outline-none border font-bold text-avionics-cyan" style="background-color:var(--elevated);border-color:var(--border)"><select id="rocUnit" onchange="perfRocCalc()" class="rounded-lg px-1 py-1 border font-bold" style="background-color:var(--elevated);border-color:var(--border);color:var(--text)"><option value="pct">%</option><option value="ftnm">ft/NM</option></select></span></label>
+        </div>
+        <div id="rocSpd"></div>
+        <label class="flex items-center justify-between gap-3 rounded-xl p-3 border text-xs font-mono" style="border-color:var(--border);background-color:var(--bg);color:var(--text)"><span>Uçağın yapabildiği ROC (isteğe bağlı)</span><span class="flex items-center gap-1"><input id="rocAvail" type="number" value="" min="0" step="any" oninput="perfRocCalc()" class="w-24 text-right rounded-lg px-2 py-1 outline-none border font-bold text-avionics-cyan" style="background-color:var(--elevated);border-color:var(--border)"><span style="color:var(--text-muted)">fpm</span></span></label>
+        </section>
+        <section class="lg:col-span-7 avionics-panel rounded-2xl p-5 flex flex-col gap-4">
+        <div class="grid grid-cols-3 gap-2 text-center font-mono">
+            <div class="rounded-xl p-3 border" style="border-color:var(--cyan);background-color:var(--bg)"><div class="text-[10px]" style="color:var(--text-muted)">GEREKEN ROC</div><div id="rocOut" class="text-2xl font-bold text-avionics-cyan">-</div></div>
+            <div class="rounded-xl p-3 border" style="border-color:var(--border);background-color:var(--bg)"><div class="text-[10px]" style="color:var(--text-muted)">GRADYAN %</div><div id="rocPct" class="text-2xl font-bold" style="color:var(--text)">-</div></div>
+            <div class="rounded-xl p-3 border" style="border-color:var(--border);background-color:var(--bg)"><div class="text-[10px]" style="color:var(--text-muted)">FT / NM</div><div id="rocFtNm" class="text-2xl font-bold" style="color:var(--text)">-</div></div>
+        </div>
+            <div id="rocVerdict" class="font-mono text-xs"></div>
+            <div id="rocPlan" class="font-mono text-xs" style="color:var(--text-muted)"></div>
+            <details open><summary class="font-mono text-[11px] font-bold uppercase tracking-wider cursor-pointer mb-1.5" style="color:var(--text)">NASIL HESAPLANIR?</summary>
+                <div id="rocSteps" class="space-y-1.5 font-mono text-[11px]" style="color:var(--text)"></div></details>
+        </section>
+    </div>
+
+    <div id="perfS_grad" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <section class="lg:col-span-5 avionics-panel rounded-2xl p-5 flex flex-col gap-3">
+            <div><h2 class="font-mono text-sm font-bold tracking-wider uppercase" style="color:var(--text)">CLIMB GRADIENT HESABI</h2>
+            <p class="text-xs mt-0.5" style="color:var(--text-muted)">Tırmanış oranı (ROC) ve yer hızından (GS) tırmanış gradyanını bulur. Gradyan hıza bağlı olduğu için hız girmek zorunludur.</p></div>
+        <label class="flex items-center justify-between gap-3 rounded-xl p-3 border text-xs font-mono" style="border-color:var(--border);background-color:var(--bg);color:var(--text)"><span>Tırmanış oranı (ROC)</span><span class="flex items-center gap-1"><input id="grdRoc" type="number" value="700" min="0" step="any" oninput="perfGradCalc()" class="w-24 text-right rounded-lg px-2 py-1 outline-none border font-bold text-avionics-cyan" style="background-color:var(--elevated);border-color:var(--border)"><span style="color:var(--text-muted)">fpm</span></span></label>
+        <div id="grdSpd"></div>
+        </section>
+        <section class="lg:col-span-7 avionics-panel rounded-2xl p-5 flex flex-col gap-4">
+        <div class="grid grid-cols-3 gap-2 text-center font-mono">
+            <div class="rounded-xl p-3 border" style="border-color:var(--cyan);background-color:var(--bg)"><div class="text-[10px]" style="color:var(--text-muted)">GRADYAN</div><div id="grdPct" class="text-2xl font-bold text-avionics-cyan">-</div></div>
+            <div class="rounded-xl p-3 border" style="border-color:var(--border);background-color:var(--bg)"><div class="text-[10px]" style="color:var(--text-muted)">FT / NM</div><div id="grdFtNm" class="text-2xl font-bold" style="color:var(--text)">-</div></div>
+            <div class="rounded-xl p-3 border" style="border-color:var(--border);background-color:var(--bg)"><div class="text-[10px]" style="color:var(--text-muted)">AÇI</div><div id="grdDeg" class="text-2xl font-bold" style="color:var(--text)">-</div></div>
+        </div>
+            <div id="grdPlan" class="font-mono text-xs" style="color:var(--text-muted)"></div>
+            <div><div class="font-mono text-[11px] font-bold uppercase tracking-wider mb-1.5" style="color:var(--text)">AYNI ROC İLE HIZ DEĞİŞİRSE</div><div id="grdTable" class="overflow-x-auto"></div></div>
+            <details open><summary class="font-mono text-[11px] font-bold uppercase tracking-wider cursor-pointer mb-1.5" style="color:var(--text)">NASIL HESAPLANIR?</summary>
+                <div id="grdSteps" class="space-y-1.5 font-mono text-[11px]" style="color:var(--text)"></div></details>
+        </section>
+    </div>
+
+    <div id="perfS_alt" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
     <section class="lg:col-span-5 avionics-panel rounded-2xl p-5 flex flex-col gap-3">
         <div><h2 class="font-mono text-sm font-bold tracking-wider uppercase" style="color:var(--text)">TIRMANIŞ GRADYANI</h2>
         <p class="text-xs mt-0.5" style="color:var(--text-muted)">Yerden (0 ft) başlayan tırmanışta kazanılacak irtifayı ve mesafeyi girin.</p></div>
@@ -817,7 +898,10 @@ Kısa iniş (Flap 30°): 61 ± 5</td>
         <details open><summary class="font-mono text-[11px] font-bold uppercase tracking-wider cursor-pointer mb-1.5" style="color:var(--text)">NASIL HESAPLANIR?</summary>
             <div id="perfSteps" class="space-y-1.5 font-mono text-[11px]" style="color:var(--text)"></div></details>
     </section>
+</div>
 </main>
+
+
 
 <main id="viewDa40" role="tabpanel" class="hidden flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 flex flex-col gap-5">
     <div class="avionics-panel rounded-2xl p-5">
@@ -2249,11 +2333,91 @@ Kısa iniş (Flap 30°): 61 ± 5</td>
     }
     function metarInit() { metarDecode(); metarGlossary(); metarQuiz(); }
 
+
+    // ========== TIRMANIŞ: ROC & GRADYAN ==========
+    const NM_FT = 6076.12;
+    function perfSpd(p) {
+        const inp = (id, val, lab, unit) => `<label class="flex items-center justify-between gap-3 rounded-xl p-3 border text-xs font-mono" style="border-color:var(--border);background-color:var(--bg);color:var(--text)"><span>${lab}</span><span class="flex items-center gap-1"><input id="${id}" type="number" value="${val}" step="any" oninput="${p === 'roc' ? 'perfRocCalc()' : 'perfGradCalc()'}" class="w-24 text-right rounded-lg px-2 py-1 outline-none border font-bold text-avionics-cyan" style="background-color:var(--elevated);border-color:var(--border)"><span style="color:var(--text-muted)">${unit}</span></span></label>`;
+        return `<div class="rounded-xl p-3 border flex flex-col gap-2" style="border-color:var(--border);background-color:var(--bg)">
+            <div class="flex items-center justify-between gap-2 text-xs font-mono" style="color:var(--text)"><span class="font-bold">Hız girişi</span>
+            <select id="${p}SpdMode" onchange="perfSpdMode('${p}')" class="rounded-lg px-2 py-1 border font-bold" style="background-color:var(--elevated);border-color:var(--border);color:var(--text)"><option value="gs">Yer hızı (GS)</option><option value="tas">TAS + rüzgâr</option></select></div>
+            <div id="${p}GsRow">${inp(p + 'Gs', 80, 'Yer hızı (GS)', 'kt')}</div>
+            <div id="${p}TasRow" class="hidden flex flex-col gap-2">${inp(p + 'Tas', 90, 'Gerçek hız (TAS)', 'kt')}${inp(p + 'Wind', 10, 'Karşı (+) / arka (−) rüzgâr', 'kt')}<div id="${p}GsOut" class="text-[11px] font-mono" style="color:var(--text-muted)"></div></div>
+            <div class="text-[11px]" style="color:var(--text-muted)">Gradyan yer hızına bağlıdır. GS = TAS − karşı rüzgâr bileşeni. Karşı rüzgârda GS düşer, gradyan artar.</div>
+        </div>`;
+    }
+    function perfSpdMode(p) {
+        const tas = document.getElementById(p + 'SpdMode').value === 'tas';
+        document.getElementById(p + 'GsRow').classList.toggle('hidden', tas);
+        document.getElementById(p + 'TasRow').classList.toggle('hidden', !tas);
+        p === 'roc' ? perfRocCalc() : perfGradCalc();
+    }
+    function perfN(id, d) { const n = parseFloat(document.getElementById(id).value); return isNaN(n) ? d : n; }
+    function perfGS(p) {
+        if (document.getElementById(p + 'SpdMode').value === 'tas') {
+            const gs = perfN(p + 'Tas', 0) - perfN(p + 'Wind', 0);
+            document.getElementById(p + 'GsOut').textContent = `Yer hızı (GS) = ${perfN(p + 'Tas', 0)} − (${perfN(p + 'Wind', 0)}) = ${Math.round(gs)} kt`;
+            return gs;
+        }
+        return perfN(p + 'Gs', 0);
+    }
+    function perfRocCalc() {
+        const $ = (id) => document.getElementById(id);
+        const unit = $('rocUnit').value, g = Math.max(0, perfN('rocGrad', 0)), gs = perfGS('roc');
+        const ftNm = unit === 'pct' ? g / 100 * NM_FT : g;
+        const out = ['rocOut', 'rocPct', 'rocFtNm'];
+        if (gs <= 0) { out.forEach(i => $(i).textContent = '-'); $('rocSteps').innerHTML = '<div>Geçerli bir hız (GS) girin.</div>'; $('rocPlan').textContent = ''; $('rocVerdict').textContent = ''; return; }
+        const roc = ftNm * gs / 60, pct = ftNm / NM_FT * 100, nmMin = gs / 60;
+        $('rocOut').textContent = Math.round(roc) + ' fpm'; $('rocPct').textContent = '%' + pct.toFixed(1); $('rocFtNm').textContent = Math.round(ftNm);
+        $('rocPlan').textContent = roc > 0 ? `1000 ft için ${(1000 / roc).toFixed(1)} dk ve ${(1000 / ftNm).toFixed(1)} NM gerekir.` : '';
+        const av = parseFloat($('rocAvail').value), V = $('rocVerdict');
+        if (!isNaN(av) && av > 0) {
+            const maxPct = av / (gs * 1.0127);
+            if (av >= roc) { V.style.color = 'var(--emerald)'; V.textContent = `✔ Yeterli: uçak ${Math.round(av)} fpm yapıyor, gereken ${Math.round(roc)} fpm (${Math.round(av - roc)} fpm fazla). Bu hızda en fazla %${maxPct.toFixed(1)} gradyan sağlanır.`; }
+            else { V.style.color = 'var(--crimson)'; V.textContent = `✖ Yetersiz: uçak ${Math.round(av)} fpm yapıyor, gereken ${Math.round(roc)} fpm (${Math.round(roc - av)} fpm eksik). Bu hızda en fazla %${maxPct.toFixed(1)} gradyan sağlanır. Hızı Vx'e yaklaştır veya daha uygun rüzgârda/düşük ağırlıkta tırman.`; }
+        } else { V.textContent = ''; }
+        const lines = [];
+        let n = 1;
+        if (unit === 'pct') lines.push(`${n++}) Gradyanı ft/NM'e çevir: %${+g.toFixed(2)} ÷ 100 × 6076 = ${Math.round(ftNm)} ft/NM. (1 NM = 6076 ft)`);
+        lines.push(`${n++}) Hız dakikada kaç NM? ${Math.round(gs)} kt = ${Math.round(gs)} ÷ 60 = ${nmMin.toFixed(2)} NM/dk.`);
+        lines.push(`${n++}) Dakikada kazanılan irtifa: ${nmMin.toFixed(2)} NM/dk × ${Math.round(ftNm)} ft/NM = ${Math.round(roc)} fpm.`);
+        lines.push(`${n++}) Kısayol: ROC ≈ % × GS = ${(+pct.toFixed(1))} × ${Math.round(gs)} = ${Math.round(pct * gs)} fpm.`);
+        $('rocSteps').innerHTML = lines.map(t => `<div>${t}</div>`).join('');
+    }
+    function perfGradCalc() {
+        const $ = (id) => document.getElementById(id);
+        const roc = Math.max(0, perfN('grdRoc', 0)), gs = perfGS('grd');
+        if (gs <= 0) { ['grdPct', 'grdFtNm', 'grdDeg'].forEach(i => $(i).textContent = '-'); $('grdSteps').innerHTML = '<div>Geçerli bir hız (GS) girin.</div>'; $('grdPlan').textContent = ''; $('grdTable').innerHTML = ''; return; }
+        const ftNm = roc * 60 / gs, pct = ftNm / NM_FT * 100, deg = Math.atan(ftNm / NM_FT) * 180 / Math.PI, nmMin = gs / 60;
+        $('grdPct').textContent = '%' + pct.toFixed(1); $('grdFtNm').textContent = Math.round(ftNm); $('grdDeg').textContent = deg.toFixed(1) + '°';
+        $('grdPlan').textContent = ftNm > 0 ? `Her 1 NM'de +${Math.round(ftNm)} ft. 1000 ft için ${(1000 / ftNm).toFixed(1)} NM gerekir. Standart kalkış gradyanı %3.3 (≈200 ft/NM) ile kıyasla: ${pct >= 3.3 ? 'üstünde' : 'altında'}.` : '';
+        const rows = [-20, -10, 0, 10, 20].filter(d => gs + d >= 20).map(d => {
+            const g2 = gs + d, f2 = roc * 60 / g2, p2 = f2 / NM_FT * 100;
+            return `<tr class="border-t" style="border-color:var(--border);${d === 0 ? 'color:var(--cyan);font-weight:700' : ''}"><td class="py-1.5 pr-3">${Math.round(g2)} kt ${d === 0 ? '(senin hızın)' : d > 0 ? '(+' + d + ')' : '(' + d + ')'}</td><td class="py-1.5 px-3">%${p2.toFixed(1)}</td><td class="py-1.5 pl-3">${Math.round(f2)} ft/NM</td></tr>`;
+        }).join('');
+        $('grdTable').innerHTML = `<table class="w-full text-xs font-mono min-w-[300px]" style="color:var(--text)"><thead><tr style="color:var(--text-muted)"><th class="text-left pb-1 pr-3 font-semibold">Yer hızı</th><th class="text-left pb-1 px-3 font-semibold">Gradyan</th><th class="text-left pb-1 pl-3 font-semibold">ft/NM</th></tr></thead><tbody>${rows}</tbody></table><div class="text-[11px] mt-1.5" style="color:var(--text-muted)">ROC ${Math.round(roc)} fpm sabit tutulduğunda: hız arttıkça gradyan düşer, hız azaldıkça artar.</div>`;
+        const lines = [
+            `1) Hız dakikada kaç NM? ${Math.round(gs)} kt = ${Math.round(gs)} ÷ 60 = ${nmMin.toFixed(2)} NM/dk.`,
+            `2) Her NM'de kaç ft? ${Math.round(roc)} ft/dk ÷ ${nmMin.toFixed(2)} NM/dk = ${Math.round(ftNm)} ft/NM.`,
+            `3) Yüzdeye çevir: ${Math.round(ftNm)} ÷ 6076 × 100 = %${pct.toFixed(1)}. Açı: ${deg.toFixed(1)}°.`,
+            `4) Kısayol: gradyan % ≈ ROC ÷ GS = ${Math.round(roc)} ÷ ${Math.round(gs)} = ${(roc / gs).toFixed(1)}.`
+        ];
+        $('grdSteps').innerHTML = lines.map(t => `<div>${t}</div>`).join('');
+    }
+    function perfMode(m) {
+        ['roc', 'grad', 'alt'].forEach(k => {
+            document.getElementById('perfS_' + k).classList.toggle('hidden', k !== m);
+            const b = document.getElementById('perfB_' + k), on = k === m;
+            b.style.backgroundColor = on ? 'var(--cyan)' : 'var(--bg)'; b.style.color = on ? 'var(--bg)' : 'var(--text)'; b.style.borderColor = on ? 'var(--cyan)' : 'var(--border)';
+        });
+        if (m === 'roc') perfRocCalc(); else if (m === 'grad') perfGradCalc(); else perfCalc();
+    }
     // ========== TIRMANIŞ GRADYANI ==========
     function perfInit() {
         const F = [['pAlt', "Kazanılacak irtifa (0 ft'den)", 'ft', 1000], ['pDist', 'Mesafe', 'NM', 5]];
         document.getElementById('perfFields').innerHTML = F.map(f => `<label class="flex items-center justify-between gap-3 rounded-xl p-3 border text-xs font-mono" style="border-color:var(--border);background-color:var(--bg);color:var(--text)"><span>${f[1]}</span><span class="flex items-center gap-1"><input id="${f[0]}" type="number" value="${f[3]}" min="0" step="any" oninput="perfCalc()" class="w-24 text-right rounded-lg px-2 py-1 outline-none border font-bold text-avionics-cyan" style="background-color:var(--elevated);border-color:var(--border)"><span style="color:var(--text-muted)">${f[2]}</span></span></label>`).join('');
-        perfCalc();
+        document.getElementById('rocSpd').innerHTML = perfSpd('roc'); document.getElementById('grdSpd').innerHTML = perfSpd('grd');
+        perfMode('roc');
     }
     function perfCalc() {
         const v = (id, d) => { const n = parseFloat(document.getElementById(id).value); return isNaN(n) || n < 0 ? d : n; };
