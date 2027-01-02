@@ -301,6 +301,25 @@
   #fuelPrintArea .pa-notes { font-size: 8pt; margin-top: 4px; }
 }
 </style>
+<style>
+@page { size: A5 portrait; margin: 8mm; }
+@media print {
+  body.perf-print * { visibility: hidden !important; }
+  body.perf-print #panel-3 .summary-text,
+  body.perf-print #panel-3 .summary-text *,
+  body.perf-print #results-list,
+  body.perf-print #results-list * { visibility: visible !important; }
+  body.perf-print #panel-3 { position: absolute !important; left: 0; top: 0; width: 100%; margin: 0; padding: 0; background: #fff; }
+  body.perf-print #panel-3 .summary-card { border: none !important; box-shadow: none !important; background: #fff !important; padding: 0 0 4px 0 !important; }
+  body.perf-print #panel-3 .summary-actions { display: none !important; }
+  body.perf-print #panel-3 .summary-text { font-size: 9pt !important; line-height: 1.35; color: #000 !important; }
+  body.perf-print #results-list { width: 100%; margin: 0; padding: 0; box-shadow: none !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body.perf-print #results-list * { color: #000 !important; box-shadow: none !important; }
+  body.perf-print #results-list .res-head { font-size: 10pt !important; padding: 3px 4px !important; }
+  body.perf-print #results-list > * { font-size: 8.5pt !important; }
+  body.perf-print #results-list [class*="row"], body.perf-print #results-list > div > div { padding-top: 3px !important; padding-bottom: 3px !important; }
+}
+</style>
 </head>
 <body class="min-h-screen flex flex-col selection:bg-avionics-cyan/30 selection:text-inherit">
 
@@ -1694,6 +1713,9 @@
 
     <!-- ADIM 3: SONUÇLAR -->
     <section class="panel" id="panel-3">
+      <div style="display:flex;justify-content:flex-end;margin-bottom:8px;">
+        <button type="button" class="btn btn-secondary" id="btn-print-results" style="width:auto;padding:6px 12px;font-size:12px;">Yazdır (A5)</button>
+      </div>
       <div class="summary-card">
         <div class="summary-text" id="summary-text"></div>
         <div class="summary-actions">
@@ -2619,6 +2641,11 @@
         byId("inp-cl-alt").value = "6000";
         wxApplyAirport(true);
         wxClearTemps("", true);
+        byId("btn-print-results").addEventListener("click", function () {
+          document.body.classList.add("perf-print");
+          window.print();
+          setTimeout(function () { document.body.classList.remove("perf-print"); }, 300);
+        });
         wxUpdateClAltHint();
       }
 
