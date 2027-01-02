@@ -2228,9 +2228,11 @@
           wInp.value = "1200";
         }
 
-        state.lastManualAlt = "";
-        byId("chk-sl").checked = true;
+        // Kalkış irtifası: seçili meydanın rakımı (Sea Level değil)
+        state.lastManualAlt = String(WX_AIRPORTS[byId("wx-airport").value].elev);
+        byId("chk-sl").checked = false;
         syncSeaLevelUI(false);
+        wxUpdateAltInfo();
         byId("inp-to-temp").value = "";
         byId("inp-cl-alt").value = "6000";
         byId("inp-cl-temp").value = "";
@@ -2755,8 +2757,18 @@
                         <option value="45">45</option><option value="50">50 (yalnız 14000–16000 ft tablosunda)</option><option value="55">55</option><option value="60" selected>60</option><option value="65">65</option><option value="70">70</option><option value="75">75</option><option value="80">80</option><option value="85">85</option><option value="90">90</option><option value="92">92</option>
                     </select>
                 </label>
+                <div class="flex flex-col gap-1 col-span-2">
+                    <label class="flex flex-col gap-1 text-xs font-mono" style="color:var(--text-muted)">Hazır Rota
+                        <select id="fuelRoute" onchange="fuelRouteChanged()" class="rounded-xl px-3 py-2 text-sm border" style="background-color:var(--bg);border-color:var(--border);color:var(--text)">
+                            <option value="" selected>— Özel mesafe (elle gir) —</option>
+                            <option value="r09">LTBD → LTFE · RWY 09 (OKESA 1V + AKBUK 1S) — 80 NM</option>
+                            <option value="r27">LTBD → LTFE · RWY 27 (OKESA 1U + AKBUK 1S) — 55 NM</option>
+                        </select>
+                    </label>
+                    <div class="text-[11px] font-mono" style="color:var(--text-muted);opacity:.75">Rota mesafeleri referanstır; güncel AIP/chart ile teyit edin.</div>
+                </div>
                 <label class="flex flex-col gap-1 text-xs font-mono col-span-2" style="color:var(--text-muted)">Bacak mesafesi (NM, tırmanış dahil)
-                    <input id="fuelLegNm" type="number" step="1" placeholder="Örn: 120" oninput="fuelRecalc()" class="rounded-xl px-3 py-2 text-sm border" style="background-color:var(--bg);border-color:var(--border);color:var(--text)">
+                    <input id="fuelLegNm" type="number" step="1" placeholder="Örn: 120" oninput="fuelLegTyped()" class="rounded-xl px-3 py-2 text-sm border" style="background-color:var(--bg);border-color:var(--border);color:var(--text)">
                 </label>
                 <div class="col-span-2 flex flex-col gap-2">
                     <label class="flex items-center gap-2 text-xs font-mono" style="color:var(--text)"><input id="fuelRoundTrip" type="checkbox" onchange="fuelRecalc()"> Gidiş-dönüş (2 bacak)</label>
@@ -5334,6 +5346,29 @@ async function fuelFetchWeather() {
         msg.textContent = "Veri alınamadı: " + e.message + ". Alanlar elle düzenlenebilir.";
     }
 }
+function fuelRouteChanged() {
+    const key = document.getElementById("fuelRoute").value;
+    if (key === "r09" || key === "r27") {
+        document.getElementById("fuelLegNm").value = key === "r09" ? 80 : 55;
+        document.getElementById("fuelRoundTrip").checked = true; // hazır rota = gidiş-dönüş (2 bacak)
+    } else {
+        document.getElementById("fuelLegNm").value = ""; // özel mesafe: kutu boş
+    }
+    fuelRecalc();
+}
+function fuelLegTyped() {
+    // Kullanıcı bacak mesafesini elle değiştirdi: menü "Özel mesafe"ye döner
+    document.getElementById("fuelRoute").value = "";
+    fuelRecalc();
+}
+function fuelRouteLabel() {
+    const key = document.getElementById("fuelRoute").value;
+    const map = {
+        r09: "LTBD → LTFE · RWY 09 (OKESA 1V + AKBUK 1S)",
+        r27: "LTBD → LTFE · RWY 27 (OKESA 1U + AKBUK 1S)"
+    };
+    return map[key] || "";
+}
 function fuelRecalc() {
     const rowsHost = document.getElementById("fuelRows");
     const warnHost = document.getElementById("fuelWarn");
@@ -5426,6 +5461,7 @@ function fuelRecalc() {
             ["Ağırlık / konfigürasyon", `${w} kg · ${tanks.name} (${tanks.usable.toFixed(0)} gal)`],
             ["Kalkış PA / OAT", `${hF.toFixed(0)} ft · ${oatF.toFixed(0)} °C`],
             ["Seyir PA / OAT / güç", `${hC.toFixed(0)} ft · ${oatC.toFixed(0)} °C · %${pwr}`],
+            ...(fuelRouteLabel() ? [["Hazır rota", fuelRouteLabel()]] : []),
             ["Bacak", `${leg > 0 ? leg.toFixed(0) + " NM" : "girilmedi"}${roundTrip ? " · gidiş-dönüş" : ""}`],
             ["Yedek", nmD > 0 ? `${nmD.toFixed(0)} NM · ${hD.toFixed(0)} ft` : "girilmedi"],
             ["Taksi / alçalış", `${taxi.toFixed(2)} gal · ${descMin.toFixed(0)} dk`],
